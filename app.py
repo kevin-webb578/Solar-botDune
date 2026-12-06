@@ -1,0 +1,42 @@
+"""Solar-botDune: a small, offline solar yield calculator."""
+
+import argparse
+import json
+import math
+
+
+def estimate_kwh(capacity_kw, sun_hours, loss_percent=14.0):
+    """Estimate daily energy from capacity and peak-sun-hours."""
+    values = (capacity_kw, sun_hours, loss_percent)
+    if not all(math.isfinite(value) for value in values):
+        raise ValueError("inputs must be finite")
+    if capacity_kw <= 0:
+        raise ValueError("capacity must be greater than zero")
+    if not 0 <= sun_hours <= 24:
+        raise ValueError("sun hours must be between 0 and 24")
+    if not 0 <= loss_percent <= 100:
+        raise ValueError("loss percent must be between 0 and 100")
+    energy = capacity_kw * (sun_hours * (1 - loss_percent / 100))
+    if not math.isfinite(energy):
+        raise ValueError("estimated energy exceeds numeric limits")
+    return energy
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--capacity-kw", type=float, required=True)
+    parser.add_argument("--sun-hours", type=float, required=True)
+    parser.add_argument("--loss-percent", type=float, default=14.0)
+    args = parser.parse_args(argv)
+    try:
+        energy = estimate_kwh(
+            args.capacity_kw, args.sun_hours, args.loss_percent
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
+    print(json.dumps({"daily_kwh": round(energy, 3)}, allow_nan=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
