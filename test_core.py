@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import math
 import unittest
 
 from app import estimate_kwh, main
@@ -17,6 +18,13 @@ class SolarYieldTests(unittest.TestCase):
         self.assertEqual(estimate_kwh(1, 0), 0)
         self.assertEqual(estimate_kwh(1, 24, 0), 24)
         self.assertEqual(estimate_kwh(1, 24, 100), 0)
+
+    def test_negative_zero_sun_hours_produce_positive_zero(self):
+        for loss_percent in (0, 14, 100):
+            with self.subTest(loss_percent=loss_percent):
+                energy = estimate_kwh(5, -0.0, loss_percent)
+                self.assertEqual(energy, 0.0)
+                self.assertEqual(math.copysign(1.0, energy), 1.0)
 
     def test_invalid_ranges(self):
         cases = [(0, 4, 14), (-1, 4, 14), (1, -1, 14),
@@ -45,6 +53,13 @@ class SolarYieldTests(unittest.TestCase):
             status = main(["--capacity-kw", "5", "--sun-hours", "4"])
         self.assertEqual(status, 0)
         self.assertEqual(json.loads(output.getvalue()), {"daily_kwh": 17.2})
+
+    def test_cli_negative_zero_sun_hours(self):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            status = main(["--capacity-kw", "5", "--sun-hours", "-0"])
+        self.assertEqual(status, 0)
+        self.assertEqual(output.getvalue(), '{"daily_kwh": 0.0}\n')
 
     def test_cli_rejects_invalid_capacity(self):
         errors = io.StringIO()

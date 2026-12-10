@@ -19,7 +19,8 @@ def estimate_kwh(capacity_kw, sun_hours, loss_percent=14.0):
     energy = capacity_kw * (sun_hours * (1 - loss_percent / 100))
     if not math.isfinite(energy):
         raise ValueError("estimated energy exceeds numeric limits")
-    return energy
+    # Negative zero is valid input, but a zero yield should have no sign.
+    return 0.0 if energy == 0 else energy
 
 
 def main(argv=None):
