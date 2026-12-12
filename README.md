@@ -5,6 +5,7 @@
 - Run: `python app.py --capacity-kw 5 --sun-hours 4`
 - Output: `{"daily_kwh": 17.2}`
 - Optional: `--loss-percent 20` (default: 14).
+- Use full option names; abbreviated flags are rejected.
 - Formula: capacity (kW) × peak-sun-hours × (1 − losses / 100).
 - Peak-sun-hours represent equivalent full-strength sunlight, not daylight duration.
 - Requires positive capacity, 0–24 sun hours, and 0–100% losses.

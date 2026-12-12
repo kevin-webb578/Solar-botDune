@@ -24,7 +24,7 @@ def estimate_kwh(capacity_kw, sun_hours, loss_percent=14.0):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--capacity-kw", type=float, required=True)
     parser.add_argument("--sun-hours", type=float, required=True)
     parser.add_argument("--loss-percent", type=float, default=14.0)
