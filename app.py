@@ -16,7 +16,9 @@ def estimate_kwh(capacity_kw, sun_hours, loss_percent=14.0):
         raise ValueError("sun hours must be between 0 and 24")
     if not 0 <= loss_percent <= 100:
         raise ValueError("loss percent must be between 0 and 100")
-    energy = capacity_kw * (sun_hours * (1 - loss_percent / 100))
+    # Subtract before dividing to retain precision near total losses.
+    remaining_fraction = (100 - loss_percent) / 100
+    energy = capacity_kw * (sun_hours * remaining_fraction)
     if not math.isfinite(energy):
         raise ValueError("estimated energy exceeds numeric limits")
     # Negative zero is valid input, but a zero yield should have no sign.
